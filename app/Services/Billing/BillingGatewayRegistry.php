@@ -2,6 +2,7 @@
 
 namespace App\Services\Billing;
 
+use App\Helpers\Hooks;
 use App\Services\Billing\Gateways\ApplePayGateway;
 use App\Services\Billing\Gateways\BankTransferGateway;
 use App\Services\Billing\Gateways\BillingGatewayInterface;
@@ -33,7 +34,7 @@ class BillingGatewayRegistry
      */
     public function all(): array
     {
-        return [
+        $gateways = [
             'stripe' => $this->stripe,
             'paypal' => $this->paypal,
             'bank_transfer' => $this->bankTransfer,
@@ -43,6 +44,25 @@ class BillingGatewayRegistry
             'flouci' => $this->flouci,
             'apple_pay' => $this->applePay,
         ];
+
+        $filtered = Hooks::apply_filters('billing_registered_gateways', $gateways);
+        if (!is_array($filtered)) {
+            return $gateways;
+        }
+
+        $result = [];
+        foreach ($filtered as $key => $gateway) {
+            if ($gateway instanceof BillingGatewayInterface) {
+                $result[(string) $gateway->key()] = $gateway;
+            }
+        }
+
+        return $result;
+    }
+
+    public function has(string $key): bool
+    {
+        return isset($this->all()[$key]);
     }
 
     public function get(string $key): BillingGatewayInterface
@@ -75,14 +95,17 @@ class BillingGatewayRegistry
         foreach ($this->all() as $key => $gateway) {
             $config = SubscriptionGatewaySettings::for($key);
 
-            $definitions[$key] = [
+            $definition = [
                 'key' => $key,
                 'label' => $gateway->label(),
                 'config' => $gateway->maskConfig($config),
-                'supports_mode' => array_key_exists('mode', SubscriptionGatewaySettings::DEFAULTS[$key]),
+                'supports_mode' => SubscriptionGatewaySettings::supportsMode($key),
                 'supports_manual_review' => $key === 'bank_transfer',
                 'supported_currencies' => $config['supported_currencies'] ?? [],
             ];
+
+            $filteredDefinition = Hooks::apply_filters('billing_gateway_admin_definition', $definition, $gateway, $config);
+            $definitions[$key] = is_array($filteredDefinition) ? $filteredDefinition : $definition;
         }
 
         return $definitions;

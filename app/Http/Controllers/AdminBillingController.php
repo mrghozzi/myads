@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\Hooks;
 use App\Models\BillingCoupon;
 use App\Models\BillingOrder;
 use App\Models\BillingTransaction;
@@ -805,7 +806,7 @@ class AdminBillingController extends Controller
                 'mode' => 'required|in:sandbox,live',
                 'merchant_id' => 'nullable|string|max:255',
             ],
-            default => abort(404),
+            default => Hooks::apply_filters('billing_gateway_validation_rules', null, $gateway, $baseRules, $request) ?? abort(404),
         };
 
         return $request->validate($rules);

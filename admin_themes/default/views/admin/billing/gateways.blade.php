@@ -60,7 +60,9 @@
                             <div class="admin-panel__header d-flex flex-wrap align-items-center justify-content-between gap-3">
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="bg-white border rounded-3 shadow-sm d-flex align-items-center justify-content-center flex-shrink-0" style="width: 52px; height: 52px;">
-                                        @if($gateway['key'] === 'stripe')
+                                        @if(!empty($gateway['icon_html']))
+                                            {!! $gateway['icon_html'] !!}
+                                        @elseif($gateway['key'] === 'stripe')
                                             <i class="fa-brands fa-stripe fs-2 text-primary"></i>
                                         @elseif($gateway['key'] === 'paypal')
                                             <i class="fa-brands fa-paypal fs-3 text-info"></i>
@@ -82,6 +84,9 @@
                                             @if(in_array($gateway['key'], ['tabby', 'flouci', 'apple_pay'], true))
                                                 <span class="badge bg-soft-warning text-warning border border-warning border-opacity-25 rounded-pill px-2 py-1 fs-11">{{ __('messages.billing_gateway_beta') }}</span>
                                             @endif
+                                            @if(!empty($gateway['badge_text']))
+                                                <span class="badge bg-soft-primary text-primary border border-primary border-opacity-25 rounded-pill px-2 py-1 fs-11">{{ $gateway['badge_text'] }}</span>
+                                            @endif
                                         </h3>
                                     </div>
                                 </div>
@@ -99,7 +104,15 @@
                             {{-- Gateway Body --}}
                             <div class="admin-panel__body p-4">
                                 {{-- Setup Guide & Webhook info --}}
-                                @if($setupGuide !== $setupGuideKey || in_array($gateway['key'], ['stripe', 'paypal', 'lemon_squeezy', 'paddle', 'tabby'], true))
+                                @php
+                                    $resolvedSetupGuide = !empty($gateway['setup_guide'])
+                                        ? (string) $gateway['setup_guide']
+                                        : ($setupGuide !== $setupGuideKey ? $setupGuide : '');
+                                    $showWebhookBox = $resolvedSetupGuide !== ''
+                                        || !empty($gateway['show_webhook_info'])
+                                        || in_array($gateway['key'], ['stripe', 'paypal', 'lemon_squeezy', 'paddle', 'tabby'], true);
+                                @endphp
+                                @if($showWebhookBox)
                                     <div class="p-3 rounded-3 mb-4" style="background: var(--admin-premium-surface-alt); border: 1px solid var(--admin-premium-border);">
                                         <div class="d-flex align-items-center justify-content-between mb-2">
                                             <div class="d-flex align-items-center gap-2 text-dark fw-bold fs-13">
@@ -107,8 +120,8 @@
                                                 <span>{{ __('messages.instructions') }}</span>
                                             </div>
                                         </div>
-                                        @if($setupGuide !== $setupGuideKey)
-                                            <p class="text-muted fs-12 mb-3 lh-base">{{ $setupGuide }}</p>
+                                        @if($resolvedSetupGuide !== '')
+                                            <p class="text-muted fs-12 mb-3 lh-base">{{ $resolvedSetupGuide }}</p>
                                         @endif
                                         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-2 rounded-2 bg-white border">
                                             <span class="font-monospace text-muted fs-12 text-break">{{ $webhookUrl }}</span>
@@ -264,6 +277,12 @@
                                             <label class="form-label fw-bold text-dark small text-uppercase tracking-wider mb-1">{{ __('messages.billing_merchant_id_label') ?? 'Merchant ID' }}</label>
                                             <input type="text" name="merchant_id" class="form-control font-monospace" value="{{ old('merchant_id', $config['merchant_id'] ?? '') }}" placeholder="merchant.com.example" style="border-radius: 10px;">
                                         </div>
+                                    @else
+                                        @if(function_exists('do_action'))
+                                            @php
+                                                do_action('billing_gateway_admin_fields', $gateway, $config);
+                                            @endphp
+                                        @endif
                                     @endif
 
                                     {{-- Supported Currencies --}}
@@ -298,6 +317,11 @@
                             </div>
                         </div>
                     </form>
+                    @if(function_exists('do_action'))
+                        @php
+                            do_action('billing_gateway_admin_after_form', $gateway, $config);
+                        @endphp
+                    @endif
                 </div>
             @endforeach
         </div>

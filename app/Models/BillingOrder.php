@@ -112,6 +112,15 @@ class BillingOrder extends Model
             }
         }
 
+        try {
+            $registry = app(\App\Services\Billing\BillingGatewayRegistry::class);
+            if ($registry->has((string) $this->gateway)) {
+                return $registry->get((string) $this->gateway)->label();
+            }
+        } catch (\Throwable) {
+            // Fallback to headline formatting if registry is unavailable.
+        }
+
         return Str::headline(str_replace('_', ' ', (string) $this->gateway));
     }
 

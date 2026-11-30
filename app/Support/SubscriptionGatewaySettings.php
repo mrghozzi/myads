@@ -86,10 +86,50 @@ class SubscriptionGatewaySettings
 
 
     private static ?array $cached = null;
+    private static array $registeredDefaults = [];
+    private static array $registeredSecretFields = [];
+
+    public static function registerGateway(string $key, array $defaults, array $secretFields = []): void
+    {
+        $key = trim(strtolower($key));
+        if ($key === '' || array_key_exists($key, self::DEFAULTS)) {
+            return;
+        }
+
+        self::$registeredDefaults[$key] = $defaults;
+        self::$registeredSecretFields[$key] = array_values(array_unique(array_map('strval', $secretFields)));
+        self::$cached = null;
+    }
+
+    public static function unregisterGateway(string $key): void
+    {
+        $key = trim(strtolower($key));
+        unset(self::$registeredDefaults[$key], self::$registeredSecretFields[$key]);
+        self::$cached = null;
+    }
+
+    public static function allDefaults(): array
+    {
+        return array_merge(self::DEFAULTS, self::$registeredDefaults);
+    }
+
+    public static function secretFieldsFor(string $gateway): array
+    {
+        $gateway = trim(strtolower($gateway));
+
+        return self::SECRET_FIELDS[$gateway] ?? self::$registeredSecretFields[$gateway] ?? [];
+    }
+
+    public static function supportsMode(string $gateway): bool
+    {
+        $defaults = self::allDefaults();
+
+        return isset($defaults[$gateway]) && array_key_exists('mode', $defaults[$gateway]);
+    }
 
     public static function gatewayKeys(): array
     {
-        return array_keys(self::DEFAULTS);
+        return array_keys(self::allDefaults());
     }
 
     public static function all(bool $masked = false): array
@@ -137,7 +177,7 @@ class SubscriptionGatewaySettings
         $gateway = self::normalizeGateway($gateway);
         $masked = $payload;
 
-        foreach (self::SECRET_FIELDS[$gateway] ?? [] as $field) {
+        foreach (self::secretFieldsFor($gateway) as $field) {
             $masked[$field] = self::maskSecret(self::decryptValue($payload[$field] ?? ''));
         }
 
@@ -170,23 +210,25 @@ class SubscriptionGatewaySettings
 
     private static function normalizeLoaded(string $gateway, array $values, bool $masked): array
     {
-        $settings = array_replace(self::DEFAULTS[$gateway], $values);
+        $defaults = self::allDefaults()[$gateway];
+        $secretFields = self::secretFieldsFor($gateway);
+        $settings = array_replace($defaults, $values);
         $settings['enabled'] = !empty($settings['enabled']) ? 1 : 0;
         $settings['supported_currencies'] = self::normalizeCurrencies($settings['supported_currencies'] ?? []);
 
-        if (array_key_exists('mode', self::DEFAULTS[$gateway])) {
+        if (array_key_exists('mode', $defaults)) {
             $settings['mode'] = in_array($settings['mode'] ?? 'sandbox', ['sandbox', 'live'], true)
                 ? (string) $settings['mode']
                 : 'sandbox';
         }
 
-        foreach (self::SECRET_FIELDS[$gateway] ?? [] as $field) {
+        foreach ($secretFields as $field) {
             $decrypted = self::decryptValue($settings[$field] ?? '');
             $settings[$field] = $masked ? self::maskSecret($decrypted) : $decrypted;
         }
 
         foreach ($settings as $key => $value) {
-            if (is_string($value) && !in_array($key, self::SECRET_FIELDS[$gateway] ?? [], true)) {
+            if (is_string($value) && !in_array($key, $secretFields, true)) {
                 $settings[$key] = trim($value);
             }
         }
@@ -196,7 +238,8 @@ class SubscriptionGatewaySettings
 
     private static function normalizeIncoming(string $gateway, array $values, array $currentRaw): array
     {
-        $defaults = self::DEFAULTS[$gateway];
+        $defaults = self::allDefaults()[$gateway];
+        $secretFields = self::secretFieldsFor($gateway);
         $settings = array_replace($defaults, $currentRaw);
 
         $settings['enabled'] = !empty($values['enabled']) ? 1 : 0;
@@ -215,7 +258,7 @@ class SubscriptionGatewaySettings
                 continue;
             }
 
-            if (in_array($key, self::SECRET_FIELDS[$gateway] ?? [], true)) {
+            if (in_array($key, $secretFields, true)) {
                 $submitted = trim((string) ($values[$key] ?? ''));
 
                 if ($submitted !== '') {
@@ -289,7 +332,7 @@ class SubscriptionGatewaySettings
     {
         $gateway = trim(strtolower($gateway));
 
-        if (!array_key_exists($gateway, self::DEFAULTS)) {
+        if (!array_key_exists($gateway, self::allDefaults())) {
             throw new \InvalidArgumentException('Unsupported billing gateway.');
         }
 
