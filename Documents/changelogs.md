@@ -9,6 +9,8 @@
   * Added custom icon/badge/setup-guide rendering and `billing_gateway_admin_fields` / `billing_gateway_admin_after_form` action hooks in `admin_themes/default/views/admin/billing/gateways.blade.php`.
 * **Dynamic Gateway Labels (`BillingOrder`, `BillingTransaction`)**:
   * Updated `gatewayLabel()` in `BillingOrder` and `BillingTransaction` to resolve localized labels from `BillingGatewayRegistry` for plugin-registered gateways.
+* **Framework Dependency Update (`composer.lock`)**:
+  * Merged PR #151 (`chore(deps): bump laravel/framework`) to update `laravel/framework` and its locked dependencies.
 
 # v4.7.2
 > **Core Security Hardening, Canonical Path-Containment, Arbitrary File Deletion & Disclosure Remediation, Language Traversal Defense, Complete Upload Handler Parity, and Pre-Boot Reset Protection Release** — Critical security update resolving remaining filesystem vulnerabilities across the core platform:
