@@ -81,7 +81,7 @@
                         </xsl:otherwise>
                     </xsl:choose>
                     <div class="footer">
-                        Powered by MyAds SEO Engine | v4.7.2
+                        Powered by MyAds SEO Engine | v4.7.3
                     </div>
                 </div>
             </body>
