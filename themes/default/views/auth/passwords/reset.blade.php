@@ -342,7 +342,7 @@
         </div>
         <p>&copy; {{ date('Y') }} {{ $site_settings->titer ?? 'MyAds' }}. {{ __('messages.all_rights_reserved') ?? 'All rights reserved.' }}</p>
         <p class="footer-brand" style="margin-top: 10px; font-size: 0.85rem; opacity: 0.7;">
-            Powered by <a href="https://github.com/mrghozzi/myads" target="_blank" rel="noopener noreferrer"><strong>MyAds</strong></a> (<a href="https://github.com/mrghozzi" target="_blank" rel="noopener noreferrer">MrGhozzi</a>)
+            Powered by <a href="https://github.com/mrghozzi/myads" target="_blank" rel="noopener noreferrer"><strong>MyAds</strong></a> {{ \App\Support\SystemVersion::tag() }} (<a href="https://github.com/mrghozzi" target="_blank" rel="noopener noreferrer">MrGhozzi</a>)
         </p>
     </footer>
 

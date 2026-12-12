@@ -126,7 +126,7 @@
     </div>
     <p class="footer-fade-up">&copy; {{ date('Y') }} {{ $site_settings->titer ?? 'MyAds' }}. {{ __('messages.all_rights_reserved') }}</p>
     <p class="footer-fade-up site-footer-brand">
-        Powered by <a href="https://github.com/mrghozzi/myads" target="_blank" rel="noopener noreferrer"><strong>MyAds</strong></a> (<a href="https://github.com/mrghozzi" target="_blank" rel="noopener noreferrer">MrGhozzi</a>)
+        Powered by <a href="https://github.com/mrghozzi/myads" target="_blank" rel="noopener noreferrer"><strong>MyAds</strong></a> {{ \App\Support\SystemVersion::tag() }} (<a href="https://github.com/mrghozzi" target="_blank" rel="noopener noreferrer">MrGhozzi</a>)
     </p>
 </div>
 

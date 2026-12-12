@@ -54,7 +54,7 @@
     // Powered By Text
     $poweredByText = !empty($config['powered_by_text'])
         ? str_replace([':site', ':version'], [$siteTitle, \App\Support\SystemVersion::tag()], $config['powered_by_text'])
-        : ('Powered by <a href="https://github.com/mrghozzi/myads" target="_blank" rel="noopener noreferrer"><strong>' . $siteTitle . '</strong></a> (<a href="https://github.com/mrghozzi" target="_blank" rel="noopener noreferrer">MrGhozzi</a>)');
+        : ('Powered by <a href="https://github.com/mrghozzi/myads" target="_blank" rel="noopener noreferrer"><strong>' . $siteTitle . '</strong></a> ' . \App\Support\SystemVersion::tag() . ' (<a href="https://github.com/mrghozzi" target="_blank" rel="noopener noreferrer">MrGhozzi</a>)');
 @endphp
 
 <div class="widget-box landing-footer-widget-box landing-footer-bg-{{ $bgStyle }}">
