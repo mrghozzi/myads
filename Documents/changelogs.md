@@ -11,6 +11,11 @@
   * Updated `gatewayLabel()` in `BillingOrder` and `BillingTransaction` to resolve localized labels from `BillingGatewayRegistry` for plugin-registered gateways.
 * **Framework Dependency Update (`composer.lock`)**:
   * Merged PR #151 (`chore(deps): bump laravel/framework`) to update `laravel/framework` and its locked dependencies.
+* **Frontend Dependency Security Update (`package.json`, `package-lock.json`)**:
+  * Applied PR #152 (`chore(deps-dev): bump axios from 1.20.0 to 1.22.0`) updating `axios` from `^1.20.0` (`1.20.0`) to `^1.22.0` (`1.22.0`).
+  * Resolved Dependabot alert #120 (**High**, `GHSA-6746-99mh-37fc` / `CWE-1321`): prototype-polluted `unsubscribe` causing an uncaught exception in fetch signal cleanup (`>=1.7.6 <1.21.0`).
+  * Resolved Dependabot alert #121 (**Moderate**, `GHSA-26pv-57r2-4g6r` / `CWE-918`, CVSS 5.9): `allowAbsoluteUrls` bypass that can redirect requests from a slash-only `baseURL` (`>=1.0.0 <1.22.0`).
+  * Verified clean security audit (`npm audit`: `0 vulnerabilities`) and successful production build (`npm run build`).
 
 # v4.7.2
 > **Core Security Hardening, Canonical Path-Containment, Arbitrary File Deletion & Disclosure Remediation, Language Traversal Defense, Complete Upload Handler Parity, and Pre-Boot Reset Protection Release** — Critical security update resolving remaining filesystem vulnerabilities across the core platform:

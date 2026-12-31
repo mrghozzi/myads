@@ -1,4 +1,4 @@
-# Agents.md — MYADS v4.7.2
+# Agents.md — MYADS v4.7.3
 
 > **Purpose:** This file gives AI coding agents a fast, comprehensive understanding of the MYADS project — its architecture, conventions, key files, and rules — so they can work effectively from a fresh chat context.
 
@@ -6,7 +6,7 @@
 
 ## 1. Project Identity
 
-- **Name:** MYADS v4.7.2
+- **Name:** MYADS v4.7.3
 - **Type:** Social network + ad exchange platform for website owners
 - **Framework:** Laravel 12 (PHP 8.2+)
 - **Database:** MySQL 5.7+ / MariaDB 10.3+
@@ -185,6 +185,10 @@ MYADS is a community platform where website owners:
     - **Admin Language Traversal & Deletion Protection (`AdminController`):** Enforced strict locale regex (`^[a-zA-Z]{2,5}(?:[_-][a-zA-Z0-9]{2,8})?$`) in `storeLanguage()` and `updateLanguage()` and canonical child-directory containment (`resolveSafeChildDirectory`) in `deleteLanguage()`, `editLanguageTerms()`, and `updateLanguageTerms()`.
     - **Complete Upload Handler Parity & Pre-Boot `.phtml`/`.env` Hardening:** Eliminated SVG banner uploads (`BannerImageUploadService`), routed profile, comment, group, news, order, message, and admin media uploads through `FileUploadSecurityService`, added `.phtml` and script/config patterns to `BlockSensitivePaths`, `index.php`, `public/index.php`, and `nginx-security.conf`, prevented auto-removal of `storage/installed` on installed sites, and failed closed in `InstallerGuard` on DB errors for installed instances.
     - **100% Automated Test Coverage:** Validated by `V472SecurityHardeningTest.php`.
+81. **Extensible Billing Gateway Plugin Architecture & Dependency Security Updates (v4.7.3)** — Core billing extensibility and dependency security hardening:
+    - **Dynamic Gateway Registration (`SubscriptionGatewaySettings`, `BillingGatewayRegistry`):** Added `registerGateway()`, `unregisterGateway()`, `allDefaults()`, `secretFieldsFor()`, `supportsMode()`, `billing_registered_gateways` / `billing_gateway_admin_definition` filter hooks, and dynamic `gatewayLabel()` resolution in `BillingOrder` and `BillingTransaction`.
+    - **Admin Validation & UI Hooks (`AdminBillingController`, `admin::admin.billing.gateways`):** Added `billing_gateway_validation_rules` filter, custom icon/badge/setup-guide rendering, and `billing_gateway_admin_fields` / `billing_gateway_admin_after_form` action hooks.
+    - **Dependency Security Hardening (`composer.lock`, `package.json`, `package-lock.json`):** Updated `laravel/framework` (PR #151), bumped `vite` to `^8.4.5` (Dependabot alert #119), and bumped `axios` from `1.20.0` to `1.22.0` (PR #152) resolving Dependabot alerts #120 (`GHSA-6746-99mh-37fc`, High, `CWE-1321`) and #121 (`GHSA-26pv-57r2-4g6r`, Moderate, `CWE-918`). Verified clean `npm audit` (`0 vulnerabilities`).
 
 ---
 
@@ -1416,9 +1420,14 @@ If in doubt, update it. An outdated `Agents.md` causes future agents to make wro
   - Eliminated admin `lang/{code}` path-traversal deletion (`base_path("lang/..")`) in `AdminController::deleteLanguage()` and language term handlers.
   - Hardened remaining upload handlers (`BannerImageUploadService` removing SVG, `ProfileController`, `CommentController`, `GroupMembershipService`, `AdminController::storeNews`, `MessageController`, `OrderRequestController`, `AdminMediaController`), added `.phtml`/script blocking across `BlockSensitivePaths`, `index.php`, `public/index.php`, and `nginx-security.conf`, and prevented automatic `storage/installed` removal when `.env` is missing on already-installed sites (`InstallerGuard` fail-closed).
 
+- **v4.7.3 In Progress — Extensible Billing Gateway Plugin Architecture & Dependency Security Updates (2026-12-31):**
+  - Added dynamic billing gateway registration and admin hooks across `SubscriptionGatewaySettings`, `BillingGatewayRegistry`, `AdminBillingController`, `BillingOrder`, `BillingTransaction`, and `admin_themes/default/views/admin/billing/gateways.blade.php`.
+  - Merged `laravel/framework` update (PR #151) and bumped `vite` to `^8.4.5` (Dependabot alert #119).
+  - Applied PR #152 bumping `axios` from `1.20.0` to `1.22.0` in `package.json` and `package-lock.json`, resolving Dependabot alerts #120 (`GHSA-6746-99mh-37fc`, High) and #121 (`GHSA-26pv-57r2-4g6r`, Moderate) with `npm audit` reporting `0 vulnerabilities` and `npm run build` passing.
+
 ---
 
-*Last updated: 2026-11-25 — MYADS v4.7.2*
+*Last updated: 2026-12-31 — MYADS v4.7.3*
 
 
 
