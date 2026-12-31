@@ -268,7 +268,12 @@ class VideoHubController extends Controller
                 'desc'
             )->orderBy('status.date', 'desc');
         } elseif ($sort === 'reactions') {
-            $videosQuery->orderBy('status.reactions_count', 'desc')->orderBy('status.date', 'desc');
+            $videosQuery->orderBy(
+                Like::selectRaw('COUNT(*)')
+                    ->whereColumn('like.sid', 'status.tp_id')
+                    ->whereRaw('like.type = CASE WHEN status.s_type = 14 THEN 14 ELSE 2 END'),
+                'desc'
+            )->orderBy('status.date', 'desc');
         } elseif ($sort === 'oldest') {
             $videosQuery->orderBy('status.date', 'asc');
         } else {

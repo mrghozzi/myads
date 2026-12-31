@@ -306,8 +306,8 @@ Route::post('/billing/webhook/{gateway}', [BillingController::class, 'handleWebh
 
 // Forum Routes
 Route::get('/forum', [ForumController::class, 'index'])->name('forum.index');
-Route::get('/f{id}', [ForumController::class, 'category'])->name('forum.category');
-Route::get('/t{id}', [ForumController::class, 'topic'])->name('forum.topic');
+Route::get('/f{id}', [ForumController::class, 'category'])->whereNumber('id')->name('forum.category');
+Route::get('/t{id}', [ForumController::class, 'topic'])->whereNumber('id')->name('forum.topic');
 Route::get('/post', [ForumController::class, 'create'])->name('forum.create');
 Route::post('/post', [ForumController::class, 'store'])->name('forum.store')->middleware(['auth', 'throttle:15,1']);
 Route::get('/editor/{id}', [ForumController::class, 'edit'])->name('forum.edit')->middleware('auth');

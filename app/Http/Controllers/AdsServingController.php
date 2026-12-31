@@ -738,11 +738,11 @@ class AdsServingController extends Controller
         DB::table('state')->insert([
             'sid' => $sid,
             'pid' => $pid,
-            't_name' => $type,
-            'r_link' => $request->server('HTTP_REFERER') ?? 'N',
+            't_name' => mb_substr((string) $type, 0, 64),
+            'r_link' => mb_substr((string) ($request->server('HTTP_REFERER') ?? 'N'), 0, 250),
             'r_date' => time(),
-            'visitor_Agent' => $request->server('HTTP_USER_AGENT'),
-            'v_ip' => $ip,
+            'visitor_Agent' => mb_substr((string) ($request->server('HTTP_USER_AGENT') ?? ''), 0, 250),
+            'v_ip' => mb_substr((string) ($ip ?? ''), 0, 45),
         ]);
     }
 
