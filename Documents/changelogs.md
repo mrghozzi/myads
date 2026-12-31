@@ -16,6 +16,13 @@
   * Resolved Dependabot alert #120 (**High**, `GHSA-6746-99mh-37fc` / `CWE-1321`): prototype-polluted `unsubscribe` causing an uncaught exception in fetch signal cleanup (`>=1.7.6 <1.21.0`).
   * Resolved Dependabot alert #121 (**Moderate**, `GHSA-26pv-57r2-4g6r` / `CWE-918`, CVSS 5.9): `allowAbsoluteUrls` bypass that can redirect requests from a slash-only `baseURL` (`>=1.0.0 <1.22.0`).
   * Verified clean security audit (`npm audit`: `0 vulnerabilities`) and successful production build (`npm run build`).
+* **Production Stability & Query Fixes (`VideoHubController`, `AdsServingController`, `routes/web.php`)**:
+  * Fixed `SQLSTATE[42S22]` (`Unknown column 'status.reactions_count' in 'order clause'`) in `VideoHubController` when sorting videos by reactions (`?sort=reactions`), replacing it with a correlated subquery on the `like` table matching `Status::getReactionType()` (`type = 14` for clips and `type = 2` for regular videos).
+  * Fixed `SQLSTATE[22001]` (`Data too long for column 'visitor_Agent'`) in `AdsServingController::logState()` by safely truncating `visitor_Agent` (250 chars), `r_link` (250 chars), `t_name` (64 chars), and `v_ip` (45 chars) before inserting into `state`.
+  * Constrained forum shortcut routes `/f{id}` and `/t{id}` in `routes/web.php` with `->whereNumber('id')` to stop non-numeric requests (such as `/favicon.ico`) from matching `/f{id}` and triggering unnecessary database lookups.
+  * Added automated regression tests in `tests/Feature/AdstnLiveFixesRegressionTest.php` (verified alongside `VideoHubTest.php`: `14 passed, 69 assertions`).
+* **Read-Only Diagnostics & Lightweight Performance Profiler Plugin (`plugins/myads-diagnostics`)**:
+  * Added standalone zero-migration plugin `myads-diagnostics` featuring redacted log grouping, system/OPcache/cache/permission checks, DB table health & `DATA_FREE` inspection, cron heartbeat tracking, optional `myads-guardian` summary, on-demand in-process GET smoke checks, threshold-based N+1/slow-request profiling (25% sampling, 2h auto-stop, zero DB writes), one-click JSON export, and a disabled-by-default read-only API (`GET /api/diagnostics/report`) supporting hashed `Bearer` tokens and `X-Diagnostics-Token` fallback for shared hosts, covered by `tests/Feature/Plugins/MyAdsDiagnosticsPluginTest.php` (`7 passed, 68 assertions`).
 
 # v4.7.2
 > **Core Security Hardening, Canonical Path-Containment, Arbitrary File Deletion & Disclosure Remediation, Language Traversal Defense, Complete Upload Handler Parity, and Pre-Boot Reset Protection Release** — Critical security update resolving remaining filesystem vulnerabilities across the core platform:
